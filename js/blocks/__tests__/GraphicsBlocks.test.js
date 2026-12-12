@@ -368,15 +368,48 @@ describe("GraphicsBlocks", () => {
             const block = new activity.blocks.wrapmode();
             expect(block.getCapability("valueDrivenLabel")).toBe(true);
         });
-        test("arg returns true when wrap is on", () => {
-            turtleObj.painter.wrap = true;
+        test("WrapModeBlock has no arg method, so its selected value is used", () => {
             const block = new activity.blocks.wrapmode();
-            expect(block.arg(logo, turtle, 0)).toBe(true);
+            expect(block.arg).toBeUndefined();
         });
-        test("arg returns false when wrap is off", () => {
-            turtleObj.painter.wrap = false;
-            const block = new activity.blocks.wrapmode();
-            expect(block.arg(logo, turtle, 0)).toBe(false);
+    });
+
+    // ── Wrap with a wrapmode argument through Logo.parseArg ──
+    describe("WrapBlock with a wrapmode argument through Logo.parseArg", () => {
+        const { Logo } = require("../../logo");
+
+        const runWrap = mode => {
+            activity.blocks.blockList[1] = {
+                name: "wrapmode",
+                value: mode,
+                protoblock: new activity.blocks.wrapmode(),
+                isValueBlock: () => true
+            };
+            const parseLogo = {
+                blockList: activity.blocks.blockList,
+                turtles: { ithTurtle: () => ({ parameterQueue: [] }) },
+                deps: { errorHandler: jest.fn(), utils: {} }
+            };
+            const arg0 = Logo.prototype.parseArg(parseLogo, turtle, 1, 0, null);
+            new activity.blocks.wrap().flow([arg0, 2], logo, turtle, 0);
+            return arg0;
+        };
+
+        test.each([
+            ["on", true],
+            ["off", false]
+        ])("wrap mode %s sets painter.wrap to %p", (mode, expected) => {
+            turtleObj.painter.wrap = null;
+            expect(runWrap(mode)).toBe(mode);
+            expect(turtleObj.painter.wrap).toBe(expected);
+            expect(activity.errorMsg).not.toHaveBeenCalled();
+        });
+
+        test("keeps the selected value on the wrapmode block", () => {
+            turtleObj.painter.wrap = true;
+            runWrap("off");
+            expect(activity.blocks.blockList[1].value).toBe("off");
+            expect(turtleObj.painter.wrap).toBe(false);
         });
     });
 
