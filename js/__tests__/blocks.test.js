@@ -1120,6 +1120,35 @@ describe("renameDos", () => {
             ]);
         });
     });
+
+    describe("the name editor of a renamed block", () => {
+        // A block whose name was typed in keeps that input as its label, and
+        // clicking the name opens the editor with label.value. A rename has to
+        // update it, or the editor shows the old name and Enter puts it back.
+        it.each([
+            ["renameDos", "do"],
+            ["renameBoxes", "box"],
+            ["renameStoreinBoxes", "storein"]
+        ])("%s updates the name the editor opens with", (rename, parentName) => {
+            const typed = textBlock("speed", 0);
+            typed.label = { value: "speed" };
+            blocks.blockList = [parentBlock(parentName, [null, 1]), typed];
+
+            blocks[rename]("speed", "tempo");
+
+            expect(typed.value).toBe("tempo");
+            expect(typed.label.value).toBe("tempo");
+        });
+
+        it("renames a block that was never edited and has no label", () => {
+            blocks.blockList = [parentBlock("box", [null, 1]), textBlock("speed", 0)];
+
+            blocks.renameBoxes("speed", "tempo");
+
+            expect(blocks.blockList[1].value).toBe("tempo");
+            expect(blocks.blockList[1].label).toBeUndefined();
+        });
+    });
 });
 
 describe("Blocks Foundation", () => {

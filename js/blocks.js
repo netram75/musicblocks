@@ -4550,6 +4550,8 @@ class Blocks {
                         if (block.value === oldName) {
                             block.value = newName;
                             block.text.text = newName;
+                            // The editor opens with what was last typed here.
+                            if (block.label) block.label.value = newName;
                             blocksToUpdate.push(block);
                         }
                     }
@@ -4592,6 +4594,8 @@ class Blocks {
                         if (block.value === oldName) {
                             block.value = newName;
                             block.text.text = newName;
+                            // The editor opens with what was last typed here.
+                            if (block.label) block.label.value = newName;
                             blocksToUpdate.push(block);
                         }
                     }
@@ -4757,6 +4761,8 @@ class Blocks {
                 const blockValue = myBlock.value;
                 if (blockValue === oldName) {
                     myBlock.value = newName;
+                    // The editor opens with what was last typed here.
+                    if (myBlock.label) myBlock.label.value = newName;
                     let label = myBlock.value;
                     if (getTextWidth(label, "bold 20pt Sans") > TEXTWIDTH) {
                         label = label.slice(0, STRINGLEN) + "...";
